@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIS201 Lab Revision Quiz</title>
+<meta name="claude:search" content="Interactive English revision quiz for the MIS201 Data and Information Structures final lab. Students pick a topic (arrays, linked list, stack, queue, linear search), answer multiple-choice and typed questions with instant feedback and explanations, and retry the ones they missed. Clean green and amber study page, works on phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one centred study column; topic chips on top, one question card at a time, big feedback colours. */
+:root{
+  --bg:#f4f7f5; --card:#ffffff; --ink:#16302b; --muted:#5d746e; --line:#d7e2de;
+  --accent:#0f766e; --accent-ink:#ffffff; --amber:#d97706; --good:#15803d; --good-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --code-bg:#12211e; --code-ink:#d9f2ea;
+  --font:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; --mono:ui-monospace,'SF Mono',Consolas,'Courier New',monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1a18; --card:#152522; --ink:#e4f1ed; --muted:#9bb5ae; --line:#27403a;
+  --accent:#2dd4bf; --accent-ink:#06201c; --amber:#fbbf24; --good:#86efac; --good-bg:#12361f; --bad:#fca5a5; --bad-bg:#3d1515; --code-bg:#0a1412; --code-ink:#c9efe3; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e1a18; --card:#152522; --ink:#e4f1ed; --muted:#9bb5ae; --line:#27403a;
+  --accent:#2dd4bf; --accent-ink:#06201c; --amber:#fbbf24; --good:#86efac; --good-bg:#12361f; --bad:#fca5a5; --bad-bg:#3d1515; --code-bg:#0a1412; --code-ink:#c9efe3; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.65;font-size:17px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 0 14px}
+.brand{font-weight:800;font-size:1.05rem;color:var(--accent)}
+.brand small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.score-pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:600;font-size:.95rem}
+h1{font-size:1.7rem;line-height:1.3;margin:4px 0 6px;font-weight:800;text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:6px 14px;font-weight:600;font-size:.95rem}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip span{opacity:.7;font-weight:400;margin-inline-start:6px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;width:0;background:var(--amber);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px}
+.tag{display:inline-block;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-radius:8px;padding:0 10px;font-size:.82rem;font-weight:600}
+.q{font-size:1.15rem;font-weight:600;margin:10px 0 12px}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:.88rem;line-height:1.55;margin:0 0 14px;white-space:pre}
+code{font-family:var(--mono);font-size:.92em;background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:5px;padding:0 5px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:start;width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--line);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.opt .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.opt .t.mono{font-family:var(--mono);font-size:.92rem}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.ans-row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:160px;font-family:var(--mono);font-size:1rem;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:10px 22px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.fb{margin-top:14px;border-radius:12px;padding:12px 14px}
+.fb.ok{background:var(--good-bg);color:var(--ink);border-inline-start:6px solid var(--good)}
+.fb.no{background:var(--bad-bg);color:var(--ink);border-inline-start:6px solid var(--bad)}
+.fb b{display:block;margin-bottom:2px}
+.next{margin-top:14px;display:flex}
+.sum{margin-bottom:16px}
+.sum summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.sum ul{margin:8px 0 0;padding-inline-start:22px}
+.sum li{margin:3px 0}
+.result{text-align:center}
+.big{font-size:3rem;font-weight:800;color:var(--accent);line-height:1.2}
+.wrong-list{text-align:start;margin:14px 0;padding:0;list-style:none;display:grid;gap:8px}
+.wrong-list li{background:var(--bad-bg);border-radius:10px;padding:8px 12px;font-size:.95rem}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+footer{color:var(--muted);font-size:.85rem;text-align:center}
+textarea{width:100%;min-height:210px;resize:vertical;font-family:var(--mono);font-size:.9rem;line-height:1.5;background:var(--code-bg);color:var(--code-ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;tab-size:4;white-space:pre;overflow:auto}
+.note{color:var(--muted);font-size:.85rem;margin:0 0 10px}
+.checks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.checks li{display:flex;gap:8px;align-items:flex-start}
+.checks .m{flex:none;font-weight:800;width:1.2em}
+.checks .y .m{color:var(--good)} .checks .n .m{color:var(--bad)}
+.fb details{margin-top:10px}.fb summary{cursor:pointer;font-weight:600}
+.fb pre{margin:8px 0 0}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.lnk{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 14px;font-weight:700;font-size:.9rem;text-decoration:none;color:#fff}
+.lnk.tg{background:#229ed9}.lnk.wa{background:#1f9d55}
+.lnk:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.help{margin-top:22px;text-align:center}
+.help p{margin:0 0 10px;color:var(--muted)}
+.help .links{justify-content:center}
+footer{margin-top:18px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Darsak with us<small>Education for every mind</small></div>
+    <div class="links" aria-label="Contact us"><a class="lnk tg" href="https://t.me/darsak_with_us" target="_blank" rel="noopener">Telegram</a><a class="lnk wa" href="https://wa.me/message/254JPT3Z5B2ZD1" target="_blank" rel="noopener">WhatsApp</a></div>
+    <div class="score-pill" id="scorePill" aria-live="polite">Score: 0 / 0</div>
+  </header>
+
+  <h1>MIS201 Final Lab Revision</h1>
+  <p class="lead">Pick a topic and answer. Some questions ask you to write code. You get the correct answer and a short explanation straight away. At the end, retry the questions you missed.</p>
+
+  <div class="chips" id="chips" role="group" aria-label="Choose a topic"></div>
+  <details class="sum card" id="summary"><summary>Quick summary of this topic</summary><ul id="sumList"></ul></details>
+
+  <div id="stage"></div>
+  <div class="help card"><p><b>Questions or want a private lesson?</b> Message Darsak with us.</p><div class="links"><a class="lnk tg" href="https://t.me/darsak_with_us" target="_blank" rel="noopener">Telegram</a><a class="lnk wa" href="https://wa.me/message/254JPT3Z5B2ZD1" target="_blank" rel="noopener">WhatsApp</a></div></div>
+  <footer>All code in these questions was compiled and run. Always check the lab sheets for your own instructor's version.</footer>
+</div>
+
+<script>
+var TOPICS = {
+  all:{name:"All topics"},
+  arr:{name:"Arrays",sum:["First index is <code>0</code>, last index is <code>a.length - 1</code>","Size: <code>a.length</code> (no brackets)","<code>Arrays.sort(a)</code> sorts; <code>binarySearch</code> needs a sorted array","Insert in the middle: shift right starting from the end. Delete: shift left"]},
+  ll:{name:"LinkedList",sum:["<code>LinkedList&lt;String&gt; l = new LinkedList&lt;&gt;();</code>","<code>add</code>, <code>addFirst</code>, <code>addLast</code>, <code>add(index, v)</code>","<code>l.set(i, v)</code> replaces, <code>l.get(i)</code> reads, <code>l.size()</code> counts","<code>remove(2)</code> removes by index; <code>remove(Integer.valueOf(2))</code> removes by value","<code>indexOf</code> returns <code>-1</code> if the item is missing"]},
+  st:{name:"Stack",sum:["LIFO: last in, first out","<code>push</code>, <code>pop</code>, <code>peek</code>, <code>empty</code>, <code>size</code>, <code>search</code>","<code>search</code> counts from the top starting at 1, and returns <code>-1</code> if missing","Array stack: push is <code>stack[++top] = x</code>, pop is <code>stack[top--]</code>, empty when <code>top = -1</code>","Overflow = push on a full stack. Underflow = pop on an empty stack"]},
+  q:{name:"Queue",sum:["FIFO: first in, first out","<code>Queue&lt;Integer&gt; q = new LinkedList&lt;&gt;();</code>","enqueue = <code>add</code>/<code>offer</code>, dequeue = <code>remove</code>/<code>poll</code>, front = <code>peek</code>","On an empty queue: <code>remove()</code> throws an exception, <code>poll()</code> returns <code>null</code>","Printing a queue shows front to rear"]},
+  code:{name:"Write code",sum:["Put <code>import java.util.*;</code> at the top when you use Scanner, LinkedList, Stack or Queue","Use generics and the diamond: <code>new LinkedList&lt;&gt;()</code>","Every statement ends with <code>;</code> and every <code>{</code> needs a <code>}</code>","Different variable names and styles are fine. The grader checks the structure, not your names","The grader is a checklist, not a compiler. Always run your own code in Eclipse before the exam"]},
+  ls:{name:"Linear search",sum:["Compares item by item from the start until the key is found","No sorting needed","Best case 1 comparison, worst case n comparisons: <code>O(n)</code>","If not found, <code>loc</code> stays <code>-1</code>","Compare Strings with <code>.equals</code>, not <code>==</code>"]}
+};
+
+var Q = [
+// ---------- Arrays
+{t:"arr",type:"mc",q:"In <code>int[] a = new int[5];</code> what is the last valid index?",o:["4","5","6","0"],a:0,e:"Indexes start at 0, so an array of size 5 has indexes 0 to 4."},
+{t:"arr",type:"mc",q:"How do you get the size of the array <code>a</code>?",o:["a.length","a.length()","a.size()","size(a)"],a:0,mono:true,e:"For arrays write <code>a.length</code> with no brackets. For a LinkedList use <code>size()</code>."},
+{t:"arr",type:"text",q:"<code>int[] a = {4, 9, 2, 7, 5};</code> What is the value of <code>a[2]</code>?",ans:["2"],e:"Counting starts at 0: a[0]=4, a[1]=9, a[2]=2."},
+{t:"arr",type:"mc",code:"int[] a = {4, 9, 2, 7, 5};\nint sum = 0;\nfor (int i = 0; i < a.length; i++)\n    sum += a[i];\nSystem.out.println(sum);",q:"What does this code print?",o:["25","27","29","5"],a:1,e:"4 + 9 + 2 + 7 + 5 = 27."},
+{t:"arr",type:"mc",q:"To insert a value in the middle of an array, you:",o:["Shift items right, starting from the last item","Shift items left, starting from the first item","Shift nothing","Just call sort"],a:0,e:"Starting from the front would overwrite data. Start with the last item, move it right, and continue back to the insert position."},
+{t:"arr",type:"mc",q:"<code>Arrays.binarySearch</code> only works correctly when the array is:",o:["Sorted","Made of positive numbers","Of even length","Of type String"],a:0,e:"Binary search needs a sorted array, so call <code>Arrays.sort</code> first."},
+{t:"arr",type:"mc",q:"Which line sorts the array <code>a</code> in ascending order?",o:["Arrays.sort(a);","a.sort();","sort(a);","Arrays.order(a);"],a:0,mono:true,e:"You need <code>import java.util.Arrays;</code> and then <code>Arrays.sort(a);</code>."},
+{t:"arr",type:"text",q:"What does <code>Arrays.toString(new int[]{2, 4, 5})</code> return?",ans:["[2,4,5]"],e:"It gives the values in square brackets separated by comma and space: <code>[2, 4, 5]</code>."},
+
+// ---------- LinkedList
+{t:"ll",type:"mc",q:"You have <code>LinkedList&lt;String&gt; Fruits</code>. Which line replaces the item at index 4 with \"Banana\"?",o:["Fruits.set(4, \"Banana\");","Fruits(4) = \"Banana\";","Fruits[4] = \"Banana\";","Fruits.replace(4, \"Banana\");"],a:0,mono:true,e:"A LinkedList is not an array: no square brackets and no assignment. Use <code>set(index, value)</code>."},
+{t:"ll",type:"mc",q:"How do you get the number of items in a LinkedList named <code>emotions</code>?",o:["emotions.size()","emotions.length","emotions.length()","emotions.count()"],a:0,mono:true,e:"<code>size()</code> is for a LinkedList. <code>length</code> is for arrays only."},
+{t:"ll",type:"mc",q:"Which line correctly creates a LinkedList of Strings?",o:["LinkedList<String> f = new LinkedList<>();","LinkedList f = new Array();","LinkedList<String> f = LinkedList();","f = new LinkedList[];"],a:0,mono:true,e:"Put the type in <code>&lt; &gt;</code> and use <code>new LinkedList&lt;&gt;()</code>, together with <code>import java.util.*;</code>."},
+{t:"ll",type:"text",q:"<code>LinkedList&lt;Integer&gt; l</code> holds <code>[3, 6, 9]</code> and then <code>l.add(2, 7);</code> runs. What does the list look like? (Type it as Java prints it.)",ans:["[3,6,7,9]"],e:"<code>add(index, value)</code> inserts 7 at index 2 and moves the rest along: <code>[3, 6, 7, 9]</code>."},
+{t:"ll",type:"mc",q:"<code>LinkedList&lt;Integer&gt; l</code> holds <code>[10, 20, 30, 2]</code>. What is the list after <code>l.remove(2);</code>?",o:["[10, 20, 2]","[10, 20, 30]","[20, 30, 2]","[10, 30, 2]"],a:0,mono:true,e:"On an Integer list a plain number means an index, so the item at index 2 (which is 30) is removed."},
+{t:"ll",type:"mc",q:"You want to remove the <b>value</b> 2 (not index 2) from a <code>LinkedList&lt;Integer&gt;</code>. Which is correct?",o:["l.remove(2);","l.remove(Integer.valueOf(2));","l.delete(2);","l.removeValue(2);"],a:1,mono:true,e:"<code>Integer.valueOf(2)</code> makes Java treat it as an object (a value) instead of an index."},
+{t:"ll",type:"text",q:"What does <code>indexOf</code> return when the item is not in the list?",ans:["-1"],e:"It returns -1."},
+{t:"ll",type:"mc",code:"LinkedList<Integer> l = new LinkedList<>(Arrays.asList(3, 6, 9));\nl.add(2, 7);\nl.addFirst(1);\nl.remove(Integer.valueOf(6));\nl.set(0, 100);\nl.removeLast();",q:"What is <code>l</code> at the end?",o:["[100, 3, 7, 9]","[100, 3, 7]","[1, 3, 7]","[100, 3, 6, 7]"],a:1,mono:true,e:"[3,6,9] → [3,6,7,9] → [1,3,6,7,9] → [1,3,7,9] → [100,3,7,9] → [100,3,7]."},
+{t:"ll",type:"mc",q:"In a singly linked list, the <code>next</code> link of the last node is:",o:["null","The first node","The node before it","0"],a:0,e:"The last node points to null, which marks the end. In a circular list it points back to the first node."},
+{t:"ll",type:"mc",q:"What is an advantage of a doubly linked list over a singly linked list?",o:["You can move both forward and backward","It uses less memory","It has no null","Index access is faster"],a:0,e:"Each node has <code>prev</code> and <code>next</code>. The cost is extra memory for the second link."},
+{t:"ll",type:"mc",q:"What is an advantage of a LinkedList over an array?",o:["Insert and delete need no shifting of other items","Access by index is faster","It uses less memory","Its size is fixed"],a:0,e:"A linked list grows and shrinks at run time, and insert or delete only changes links."},
+{t:"ll",type:"text",q:"In <code>java.util.LinkedList</code>, what is the index of the first item?",ans:["0"],e:"It starts at 0. (The hand-built <code>YUCLinkedList</code> from Lab 7 counts from 1.)"},
+
+// ---------- Stack
+{t:"st",type:"mc",q:"A Stack works on which principle?",o:["LIFO","FIFO","Random order","Sorted ascending"],a:0,e:"The last item in is the first item out."},
+{t:"st",type:"mc",code:"Stack<Integer> s = new Stack<>();\ns.push(4); s.push(9); s.push(1);\ns.pop();\nSystem.out.println(s.peek());",q:"What does this print?",o:["9","1","4","12"],a:0,e:"The pop removes 1, so the stack is [4, 9] and the top is 9."},
+{t:"st",type:"text",q:"The stack is <code>[Apple, Banana, Mango]</code> (Mango on top). What does <code>s.search(\"Apple\")</code> return?",ans:["3"],e:"search counts from the top starting at 1: Mango = 1, Banana = 2, Apple = 3."},
+{t:"st",type:"mc",q:"What is the difference between <code>peek()</code> and <code>pop()</code>?",o:["peek reads the top without removing it; pop removes it","pop only reads; peek removes","Both remove the top","Both add an item"],a:0,e:"Both return the top item, but <code>pop()</code> also removes it from the stack."},
+{t:"st",type:"mc",code:"int t = 20, y = 10, c = t + y;\nStack<Integer> s = new Stack<>();\ns.push(t); s.push(y); s.push(c);\ns.pop();\ns.push(t * y);\ns.push(t - y + 6);\ns.pop();\ns.push(c * 2);\ns.pop();",q:"What does the stack hold at the end?",o:["[20, 10, 200]","[20, 10]","[20, 10, 200, 60]","[20, 200]"],a:0,mono:true,e:"[20,10,30] → [20,10] → [20,10,200] → [20,10,200,16] → [20,10,200] → [20,10,200,60] → [20,10,200]."},
+{t:"st",type:"mc",q:"In an array-based stack, a push causes <b>overflow</b> when:",o:["top == maxSize - 1","top == 0","top == -1","top > maxSize"],a:0,mono:true,e:"When top reaches the last slot the stack is full and nothing more can be added."},
+{t:"st",type:"mc",q:"Popping from an empty stack is called:",o:["Underflow","Overflow","Peek","Search"],a:0,e:"Underflow = pop from an empty stack. Overflow = push onto a full stack."},
+{t:"st",type:"text",q:"In an array-based stack, what is the value of <code>top</code> when the stack is empty?",ans:["-1"],e:"We start with <code>top = -1</code>, meaning there are no items."},
+{t:"st",type:"mc",code:"Stack<Integer> s = new Stack<>();\ns.push(1); s.push(2); s.push(3);\nSystem.out.println(s);",q:"What does this print?",o:["[1, 2, 3]","[3, 2, 1]","[3]","[1]"],a:0,mono:true,e:"A stack prints from bottom to top, so the top (3) is the last item shown."},
+{t:"st",type:"text",q:"Run <code>push(5) push(10) push(-7) pop() push(8) push(-10) pop() size()</code>. What does <code>size()</code> return?",ans:["3"],e:"[5,10,-7] → [5,10] → [5,10,8,-10] → [5,10,8], so the size is 3."},
+
+// ---------- Queue
+{t:"q",type:"mc",q:"A Queue works on which principle?",o:["FIFO","LIFO","Random order","Sorted"],a:0,e:"The first item in is the first item out."},
+{t:"q",type:"mc",q:"How do you create a queue on a linked list in Java?",o:["Queue<Integer> q = new LinkedList<>();","Queue<Integer> q = new Stack<>();","LinkedList q = new Queue();","Queue q = new int[5];"],a:0,mono:true,e:"<code>LinkedList</code> implements <code>Queue</code>, so you declare it this way."},
+{t:"q",type:"mc",code:"Queue<Integer> q = new LinkedList<>();\nq.add(7); q.add(2); q.add(9);\nSystem.out.println(q.poll());",q:"What does this print?",o:["7","9","2","null"],a:0,e:"Dequeue removes from the front, which holds the first item added: 7."},
+{t:"q",type:"mc",q:"What is the difference between <code>remove()</code> and <code>poll()</code> on an empty queue?",o:["remove throws an exception; poll returns null","remove returns null; poll throws an exception","Both return 0","There is no difference"],a:0,e:"The same applies to <code>element()</code> and <code>peek()</code>: the first throws an exception, the second returns null."},
+{t:"q",type:"text",q:"The queue is <code>[5, 3, -7]</code>. What does it look like after <code>q.remove();</code>?",ans:["[3,-7]"],e:"5 is removed from the front, leaving <code>[3, -7]</code>."},
+{t:"q",type:"mc",q:"Which Java methods match <b>enqueue</b>, <b>dequeue</b> and <b>front</b>?",o:["add, remove, peek","push, pop, peek","addFirst, removeLast, get","set, get, size"],a:0,mono:true,e:"enqueue = add/offer, dequeue = remove/poll, front = peek/element."},
+{t:"q",type:"mc",q:"A print server decides the order of print jobs with which structure?",o:["Queue","Stack","Array only","Tree"],a:0,e:"The first job that arrives is the first printed: FIFO."},
+{t:"q",type:"mc",code:"LinkedList<String> line = new LinkedList<>();\nline.addLast(\"Sara\"); line.addLast(\"Mona\"); line.addLast(\"Huda\");\nSystem.out.println(line.removeFirst());",q:"What does this print?",o:["Sara","Huda","Mona","null"],a:0,e:"<code>addLast</code> adds at the rear and <code>removeFirst</code> removes from the front, so it behaves like a queue."},
+
+// ---------- Linear search
+{t:"ls",type:"mc",q:"Does linear search need the list to be sorted?",o:["No","Yes, ascending","Yes, descending","Only for numbers"],a:0,e:"It checks item by item, so order does not matter. Binary search is the one that needs a sorted list."},
+{t:"ls",type:"mc",q:"In the worst case, how many comparisons does linear search make on n items?",o:["n","1","n / 2","log n"],a:0,e:"If the key is last or missing, every item is compared: n comparisons, written O(n)."},
+{t:"ls",type:"text",q:"Linear search for 22 in <code>{8, 15, 3, 22, 9}</code>. How many comparisons?",ans:["4"],e:"It compares 8, 15, 3, then 22. Found on the 4th comparison (index 3)."},
+{t:"ls",type:"text",q:"Linear search for 5 (not in the array) in <code>{8, 15, 3, 22, 9}</code>. How many comparisons?",ans:["5"],e:"All five items are compared, then it reports not found."},
+{t:"ls",type:"mc",code:"int loc = -1, i = 0;\nwhile (i < list.length && loc == -1) {\n    if (list[i] == key) loc = i;\n    i++;\n}",q:"If the key is not in the array, what is <code>loc</code> at the end?",o:["-1","0","list.length","null"],a:0,e:"<code>loc</code> stays -1 because the condition is never true."},
+{t:"ls",type:"mc",q:"To linear-search a LinkedList of Strings for \"Mona\", which test is correct?",o:["names.get(i).equals(\"Mona\")","names.get(i) = \"Mona\"","names.get(i) == \"Mona\" only","names[i].equals(\"Mona\")"],a:0,mono:true,e:"Compare Strings with <code>.equals</code>. Java also gives you <code>indexOf</code> and <code>contains</code> ready-made."},
+{t:"ls",type:"text",q:"What is the time complexity (Big-O) of linear search?",ans:["o(n)","on"],e:"It grows in a straight line with the number of items: <code>O(n)</code>."}
+];
+
+/*CQ*/
+// ---------- Code-writing questions (graded by a checklist, not a compiler)
+function impOK(s,names){
+  if(s.indexOf("importjava.util.*;")>-1){return true;}
+  return names.every(function(n){return s.indexOf("importjava.util."+n+";")>-1;});
+}
+function firstIdx(s,re){var m=re.exec(s);return m?m.index:-1;}
+var ARR=/int\[\]\w+=(newint\[\])?\{4,9,2,7,5\}|int\w+\[\]=\{4,9,2,7,5\}|\[0\]=4.*\[1\]=9.*\[2\]=2.*\[3\]=7.*\[4\]=5/;
+
+var CQ = [
+{t:"arr",type:"code",
+ q:"Write code that creates an <code>int</code> array holding <code>4, 9, 2, 7, 5</code>, adds up all its items with a loop, and prints the sum.",
+ checks:function(s){return [
+  ["Creates an int array holding 4, 9, 2, 7, 5",ARR.test(s)],
+  ["Starts the sum at 0",/(int|long|double)\w+=0[;,]/.test(s)],
+  ["Uses a loop over the array",/for\(|while\(/.test(s)],
+  ["Adds each item to the sum",/(\w+)\+=\w+(\[\w+\])?;|(\w+)=\3\+/.test(s)],
+  ["Prints the result with System.out.println",/System\.out\.print(ln)?\(/.test(s)]];},
+ model:`int[] a = {4, 9, 2, 7, 5};
+int sum = 0;
+for (int i = 0; i < a.length; i++) {
+    sum += a[i];
+}
+System.out.println("Sum = " + sum);`},
+
+{t:"arr",type:"code",
+ q:"Write code that creates the array <code>{4, 9, 2, 7, 5}</code>, finds the <b>largest</b> number, and prints it.",
+ checks:function(s){
+  var sortRoute=/Arrays\.sort\(\w+\)/.test(s)&&/\[\w+\.length-1\]/.test(s);
+  return [
+  ["Creates an int array holding 4, 9, 2, 7, 5",ARR.test(s)],
+  ["Starts max from the first item (or the smallest int)",/(\w+)=(\w+\[0\]|Integer\.MIN_VALUE)[;,]/.test(s)||sortRoute],
+  ["Loops over the array",/for\(|while\(/.test(s)||sortRoute],
+  ["Compares items and keeps the largest",/Math\.max\(|if\(\w+(\[\w+\])?>\w+(\[\w+\])?\)|if\(\w+(\[\w+\])?<\w+(\[\w+\])?\)/.test(s)||sortRoute],
+  ["Prints the result",/System\.out\.print(ln)?\(/.test(s)]];},
+ model:`int[] a = {4, 9, 2, 7, 5};
+int max = a[0];
+for (int i = 1; i < a.length; i++) {
+    if (a[i] > max) max = a[i];
+}
+System.out.println("Max = " + max);`},
+
+{t:"arr",type:"code",
+ q:"Write a method <code>static int[] doubleAll(int[] a)</code> that returns a <b>new</b> array where every item is doubled.",
+ checks:function(s){
+  var m=s.match(/static(public)?int\[\]doubleAll\(int\[\](\w+)\)\{/)||s.match(/(public)?staticint\[\]doubleAll\(int\[\](\w+)\)\{/);
+  var p=m?m[2]:"a";
+  return [
+  ["Has the header static int[] doubleAll(int[] a)",!!m],
+  ["Creates a new array of the same length",new RegExp("newint\\["+p+"\\.length\\]").test(s)],
+  ["Loops over the items",/for\(|while\(/.test(s)],
+  ["Stores each item multiplied by 2",/\w+\[\w+\]=\w+\[\w+\]\*2;|\w+\[\w+\]=2\*\w+\[\w+\];|\w+\[\w+\]=\w+\[\w+\]\+\w+\[\w+\];/.test(s)],
+  ["Returns the new array",/return\w+;/.test(s)]];},
+ model:`static int[] doubleAll(int[] a) {
+    int[] r = new int[a.length];
+    for (int i = 0; i < a.length; i++) {
+        r[i] = a[i] * 2;
+    }
+    return r;
+}`},
+
+{t:"ll",type:"code",
+ q:"Write code that: creates a <code>LinkedList&lt;String&gt;</code> named <code>cities</code>; adds \"Jeddah\" and \"Yanbu\"; adds \"Riyadh\" at the beginning; inserts \"Medina\" at index 1; removes \"Yanbu\"; then prints the list and its size. Include the import.",
+ checks:function(s){
+  var m=s.match(/LinkedList<String>(\w+)=newLinkedList<(String)?>\(\);/);
+  var n=m?m[1]:"cities";
+  var has=function(re){return new RegExp(re).test(s);};
+  var iR=Math.max(s.indexOf(n+'.addFirst("Riyadh")'),s.indexOf(n+'.add(0,"Riyadh")'));
+  var iM=s.indexOf(n+'.add(1,"Medina")');
+  return [
+  ["Imports java.util (import java.util.*;)",impOK(s,["LinkedList"])],
+  ["Creates LinkedList<String> cities with new LinkedList<>()",!!m],
+  ['Adds "Jeddah" and "Yanbu"',has(n+'\\.(add|addLast)\\("Jeddah"\\)')&&has(n+'\\.(add|addLast)\\("Yanbu"\\)')],
+  ['Adds "Riyadh" at the beginning (addFirst or add(0, ...))',iR>-1],
+  ['Inserts "Medina" at index 1, after Riyadh is in place',iM>-1&&iR>-1&&iR<iM],
+  ['Removes "Yanbu"',has(n+'\\.remove\\("Yanbu"\\)')],
+  ["Prints the list",has("System\\.out\\.print(ln)?\\("+n+"\\)")],
+  ["Prints the size with size()",has(n+"\\.size\\(\\)")]];},
+ model:`import java.util.*;
+
+LinkedList<String> cities = new LinkedList<>();
+cities.add("Jeddah");
+cities.add("Yanbu");
+cities.addFirst("Riyadh");
+cities.add(1, "Medina");
+cities.remove("Yanbu");
+System.out.println(cities);        // [Riyadh, Medina, Jeddah]
+System.out.println(cities.size()); // 3`},
+
+{t:"ll",type:"code",
+ q:"Write a program that reads 5 integers from the user into a <code>LinkedList&lt;Integer&gt;</code>, prints the list, then reads one more number and prints whether it is in the list. Include the import.",
+ checks:function(s){
+  var sc=s.match(/Scanner(\w+)=newScanner\(System\.in\);/);
+  var lm=s.match(/LinkedList<Integer>(\w+)=newLinkedList<(Integer)?>\(\);/);
+  var n=lm?lm[1]:"list";
+  var reads=(s.match(/nextInt\(\)/g)||[]).length;
+  return [
+  ["Imports java.util (import java.util.*;)",impOK(s,["LinkedList","Scanner"])],
+  ["Creates a Scanner on System.in",!!sc],
+  ["Creates LinkedList<Integer> with new LinkedList<>()",!!lm],
+  ["Reads 5 numbers in a loop and adds them to the list",/for\(|while\(/.test(s)&&new RegExp(n+"\\.(add|addLast)\\(").test(s)&&reads>=1],
+  ["Prints the list",new RegExp("System\\.out\\.print(ln)?\\("+n+"\\)").test(s)],
+  ["Reads one more number (nextInt used at least twice)",reads>=2],
+  ["Tests presence with contains (or indexOf)",new RegExp(n+"\\.(contains|indexOf)\\(").test(s)],
+  ["Prints a message for present or not present",/if\(/.test(s)&&(s.match(/System\.out\.print(ln)?\(/g)||[]).length>=2]];},
+ model:`import java.util.*;
+
+Scanner sc = new Scanner(System.in);
+LinkedList<Integer> list = new LinkedList<>();
+for (int i = 0; i < 5; i++) {
+    list.add(sc.nextInt());
+}
+System.out.println(list);
+int num = sc.nextInt();
+if (list.contains(num))
+    System.out.println(num + " is present");
+else
+    System.out.println(num + " is NOT present");`},
+
+{t:"st",type:"code",
+ q:"Using <code>java.util.Stack</code>: push 10, 20 and 30, then pop once, then print the top item (without removing it) and the size. Include the import.",
+ checks:function(s){
+  var m=s.match(/Stack<Integer>(\w+)=newStack<(Integer)?>\(\);/);
+  var n=m?m[1]:"s";
+  var i10=s.indexOf(n+".push(10)"),i20=s.indexOf(n+".push(20)"),i30=s.indexOf(n+".push(30)");
+  var ip=s.indexOf(n+".pop()");
+  return [
+  ["Imports java.util (import java.util.*;)",impOK(s,["Stack"])],
+  ["Creates Stack<Integer> with new Stack<>()",!!m],
+  ["Pushes 10, then 20, then 30",i10>-1&&i20>i10&&i30>i20],
+  ["Pops once, after the pushes",ip>i30&&i30>-1],
+  ["Prints the top with peek()",new RegExp("System\\.out\\.print(ln)?\\(.*"+n+"\\.peek\\(\\)").test(s)],
+  ["Prints the size with size()",new RegExp("System\\.out\\.print(ln)?\\(.*"+n+"\\.size\\(\\)").test(s)]];},
+ model:`import java.util.*;
+
+Stack<Integer> s = new Stack<>();
+s.push(10);
+s.push(20);
+s.push(30);
+s.pop();
+System.out.println(s.peek());  // 20
+System.out.println(s.size());  // 2`},
+
+{t:"st",type:"code",
+ q:"Write code that reverses the word \"yanbu\" using a <code>Stack&lt;Character&gt;</code> and prints the reversed word. Include the import.",
+ checks:function(s){
+  var m=s.match(/Stack<Character>(\w+)=newStack<(Character)?>\(\);/);
+  var n=m?m[1]:"st";
+  var pushes=new RegExp(n+"\\.push\\(\\w+\\.charAt\\(\\w+\\)\\)").test(s)||(/toCharArray\(\)/.test(s)&&new RegExp(n+"\\.push\\(\\w+\\)").test(s));
+  var popLoop=/while\(/.test(s)||/for\(/.test(s);
+  var building=/\w+\+=\w*\.?\w*\(?\w*\)?|StringBuilder|\.append\(/.test(s);
+  return [
+  ["Imports java.util (import java.util.*;)",impOK(s,["Stack"])],
+  ["Creates Stack<Character> with new Stack<>()",!!m],
+  ["Pushes every letter of the word in a loop (charAt or toCharArray)",pushes&&popLoop],
+  ["Pops the letters back out in a loop",new RegExp(n+"\\.pop\\(\\)").test(s)],
+  ["Builds the reversed word (+= or StringBuilder)",new RegExp("\\+="+n+"\\.pop\\(\\)|append\\("+n+"\\.pop\\(\\)\\)|=\\w+\\+"+n+"\\.pop\\(\\)|=\\w*"+n+"\\.pop\\(\\)\\+").test(s)||(building&&new RegExp(n+"\\.pop\\(\\)").test(s))],
+  ["Prints the reversed word",/System\.out\.print(ln)?\(/.test(s)]];},
+ model:`import java.util.*;
+
+String word = "yanbu";
+Stack<Character> st = new Stack<>();
+for (int i = 0; i < word.length(); i++) {
+    st.push(word.charAt(i));
+}
+String rev = "";
+while (!st.empty()) {
+    rev += st.pop();
+}
+System.out.println(rev);   // ubnay`},
+
+{t:"st",type:"code",
+ q:"Write a program with a <code>while</code> loop that reads numbers: a positive number is pushed onto a <code>Stack&lt;Integer&gt;</code>, <code>0</code> pops the top, and <code>-1</code> prints the whole stack and ends the program. Include the import.",
+ checks:function(s){
+  var m=s.match(/Stack<Integer>(\w+)=newStack<(Integer)?>\(\);/);
+  var n=m?m[1]:"s";
+  var reads=(s.match(/nextInt\(\)/g)||[]).length;
+  var iw=s.indexOf("while(");
+  var endW=iw;
+  if(iw>-1){var ob=s.indexOf("{",iw),d=0;if(ob>-1){for(var k=ob;k<s.length;k++){if(s[k]==="{"){d++;}else if(s[k]==="}"){d--;if(d===0){endW=k;break;}}}}}
+  var ip=-1,re2=new RegExp("System\\.out\\.print(ln)?\\("+n+"\\)","g"),mm;
+  while((mm=re2.exec(s))!==null){if(mm.index>endW){ip=mm.index;break;}}
+  return [
+  ["Imports java.util (import java.util.*;)",impOK(s,["Stack","Scanner"])],
+  ["Creates a Scanner and a Stack<Integer>",/Scanner\w+=newScanner\(System\.in\)/.test(s)&&!!m],
+  ["Uses a while loop",iw>-1],
+  ["Stops when the input is -1",/!=-1|==-1|!=\(-1\)|==\(-1\)/.test(s)],
+  ["Pushes positive numbers",new RegExp(n+"\\.push\\(").test(s)&&/>0|>=1|<=0|<1/.test(s)],
+  ["Pops when the input is 0",new RegExp(n+"\\.pop\\(").test(s)&&/==0|!=0/.test(s)],
+  ["Reads the next number inside the loop",reads>=2||/while\(\(?\w+=\w+\.nextInt\(\)\)?!=-1\)/.test(s)],
+  ["Prints the stack after the loop ends",ip>-1&&iw>-1]];},
+ model:`import java.util.*;
+
+Scanner sc = new Scanner(System.in);
+Stack<Integer> s = new Stack<>();
+int num = sc.nextInt();
+while (num != -1) {
+    if (num > 0) s.push(num);
+    else if (num == 0 && !s.empty()) s.pop();
+    num = sc.nextInt();
+}
+System.out.println(s);`},
+
+{t:"q",type:"code",
+ q:"Using a queue built on a linked list: add \"Sara\", \"Mona\" and \"Huda\", remove one person from the front, then print who is now at the front and print the whole queue. Include the import.",
+ checks:function(s){
+  var m=s.match(/(Queue|LinkedList)<String>(\w+)=newLinkedList<(String)?>\(\);/);
+  var n=m?m[2]:"q";
+  var adds=["Sara","Mona","Huda"].every(function(x){return new RegExp(n+'\\.(add|offer|addLast)\\("'+x+'"\\)').test(s);});
+  return [
+  ["Imports java.util (import java.util.*;)",impOK(s,["LinkedList"].concat(m&&m[1]==="Queue"?["Queue"]:[]))],
+  ["Creates the queue with new LinkedList<>()",!!m],
+  ["Adds the three names at the rear (add, offer or addLast)",adds],
+  ["Removes from the front (remove, poll or removeFirst)",new RegExp(n+"\\.(remove|poll|removeFirst|pollFirst)\\(\\)").test(s)],
+  ["Prints the front item (peek, element or getFirst)",new RegExp("System\\.out\\.print(ln)?\\(.*"+n+"\\.(peek|element|getFirst|peekFirst)\\(\\)").test(s)],
+  ["Prints the whole queue",new RegExp("System\\.out\\.print(ln)?\\("+n+"\\)").test(s)]];},
+ model:`import java.util.*;
+
+Queue<String> q = new LinkedList<>();
+q.add("Sara");
+q.add("Mona");
+q.add("Huda");
+q.remove();                    // Sara leaves
+System.out.println(q.peek());  // Mona
+System.out.println(q);         // [Mona, Huda]`},
+
+{t:"q",type:"code",
+ q:"A print server receives four jobs: report.pdf, photo.png, notes.txt, cv.docx. Write code that stores them in a queue, then uses a loop to print each job in the order served, and finally prints how many jobs were printed. Include the import.",
+ checks:function(s){
+  var m=s.match(/(Queue|LinkedList)<String>(\w+)=newLinkedList<(String)?>\(\);/);
+  var n=m?m[2]:"jobs";
+  var adds=(s.match(new RegExp(n+"\\.(add|offer|addLast)\\(","g"))||[]).length;
+  var loop=new RegExp("while\\(!"+n+"\\.isEmpty\\(\\)\\)|while\\("+n+"\\.size\\(\\)>0\\)|while\\("+n+"\\.peek\\(\\)!=null\\)|while\\(\\(?\\w+="+n+"\\.poll\\(\\)\\)?!=null\\)|while\\(!"+n+"\\.isEmpty\\(\\)\\)").test(s);
+  return [
+  ["Imports java.util (import java.util.*;)",impOK(s,["LinkedList"].concat(m&&m[1]==="Queue"?["Queue"]:[]))],
+  ["Creates the queue with new LinkedList<>()",!!m],
+  ["Adds all 4 jobs (4 calls to add, offer or addLast)",adds>=4],
+  ["Loops until the queue is empty",loop],
+  ["Removes each job inside the loop (remove, poll or removeFirst)",new RegExp(n+"\\.(remove|poll|removeFirst|pollFirst)\\(\\)").test(s)],
+  ["Counts the jobs (a counter, or size() taken before the loop)",/\w+\+\+|\+\+\w+|\w+\+=1|(\w+)=\1\+1/.test(s)||new RegExp("=\\s*"+n+"\\.size\\(\\)").test(s)],
+  ["Prints each job and then the total (at least 2 print statements)",(s.match(/System\.out\.print(ln)?\(/g)||[]).length>=2]];},
+ model:`import java.util.*;
+
+Queue<String> jobs = new LinkedList<>();
+jobs.add("report.pdf");
+jobs.add("photo.png");
+jobs.add("notes.txt");
+jobs.add("cv.docx");
+int printed = 0;
+while (!jobs.isEmpty()) {
+    System.out.println("Printing " + jobs.remove());
+    printed++;
+}
+System.out.println("Total printed: " + printed);`},
+
+{t:"ls",type:"code",
+ q:"Write a method <code>static int linearSearch(int[] list, int key)</code> that returns the index of <code>key</code>, or <code>-1</code> if it is not in the array.",
+ checks:function(s){
+  var m=s.match(/static(int)linearSearch\(int\[\](\w+),int(\w+)\)\{/)||s.match(/(public)?static(int)linearSearch\(int\[\](\w+),int(\w+)\)\{/);
+  var hd=s.match(/staticintlinearSearch\(int\[\](\w+),int(\w+)\)\{/);
+  var L=hd?hd[1]:"list",K=hd?hd[2]:"key";
+  var cmp=new RegExp("\\w+\\[\\w+\\]=="+K+"|"+K+"==\\w+\\["+"\\w+\\]|\\w+\\.get\\(\\w+\\)=="+K).test(s)||new RegExp("\\w+\\[\\w+\\]=="+K).test(s);
+  var flag=s.match(/int(\w+?)=-1;/)||s.match(/[;{}](\w+)=-1;/);
+  var retNeg=/return-1;/.test(s)||(flag&&new RegExp("return"+flag[1]+";").test(s));
+  return [
+  ["Has the header static int linearSearch(int[] list, int key)",!!hd],
+  ["Loops through the array from the start",/for\(|while\(/.test(s)],
+  ["Compares each item with key using ==",cmp],
+  ["Returns the index when found",/return\w+;/.test(s)],
+  ["Returns -1 when not found (return -1, or a variable that starts at -1)",!!retNeg]];},
+ model:`static int linearSearch(int[] list, int key) {
+    for (int i = 0; i < list.length; i++) {
+        if (list[i] == key) return i;
+    }
+    return -1;
+}`},
+
+{t:"ls",type:"code",
+ q:"Write a program that reads a number with <code>Scanner</code>, searches for it in <code>{12, 22, 33, 40, 55}</code> using linear search, and prints either \"Found at index ...\" or \"Not found\". Include the import.",
+ checks:function(s){
+  var flag=/(\w+)=-1;/.test(s)||/(boolean)\w+=false;/.test(s);
+  return [
+  ["Imports java.util (import java.util.*;)",impOK(s,["Scanner"])],
+  ["Creates a Scanner and reads the key with nextInt()",/Scanner\w+=newScanner\(System\.in\)/.test(s)&&/nextInt\(\)/.test(s)],
+  ["Creates the array {12, 22, 33, 40, 55}",/int\[\]\w+=(newint\[\])?\{12,22,33,40,55\}|int\w+\[\]=\{12,22,33,40,55\}/.test(s)],
+  ["Loops through the array",/for\(|while\(/.test(s)],
+  ["Compares each item with the key using ==",/\w+\[\w+\]==\w+|\w+==\w+\[\w+\]/.test(s)],
+  ["Prints the index when found",/System\.out\.print(ln)?\(.*[Ff]ound.*\+|System\.out\.print(ln)?\(\w+\)/.test(s)||/found.*\w+\)/i.test(s)],
+  ['Prints "Not found" when it is missing',/notfound|not found/i.test(s)&&flag]];},
+ model:`import java.util.*;
+
+Scanner sc = new Scanner(System.in);
+int[] list = {12, 22, 33, 40, 55};
+int key = sc.nextInt();
+int loc = -1;
+for (int i = 0; i < list.length; i++) {
+    if (list[i] == key) {
+        loc = i;
+        break;
+    }
+}
+if (loc == -1) System.out.println("Not found");
+else System.out.println("Found at index " + loc);`}
+];
+
+// Syntax sanity checks that run before the checklist
+function syntaxProblems(code){
+  var out=[];
+  var c=code.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\/\/.*$/gm,"");
+  var noStr=c.replace(/"(\\.|[^"\\])*"/g,'""').replace(/'(\\.|[^'\\])'/g,"''");
+  if((c.match(/"/g)||[]).length%2){out.push("A string is missing its closing quote.");}
+  var pairs=[["(",")"],["{","}"],["[","]"]];
+  pairs.forEach(function(p){
+    var o=noStr.split(p[0]).length-1,cl=noStr.split(p[1]).length-1;
+    if(o!==cl){out.push("Unbalanced "+p[0]+" "+p[1]+": "+o+" opening and "+cl+" closing.");}
+  });
+  var lines=noStr.split("\n");
+  for(var i=0;i<lines.length;i++){
+    var L=lines[i].trim();if(!L){continue;}
+    if(/^(import|package)\b/.test(L)){if(!/;$/.test(L)){out.push("Line "+(i+1)+" is missing a ; at the end of the import.");}continue;}
+    if(/[;{},(+\-*\/&|=.?:]$/.test(L)||/^\}/.test(L)||/^(else|do|try|finally)\b/.test(L)){continue;}
+    if(/\)$/.test(L)&&(/^(if|for|while|else if|switch|catch)\b/.test(L)||(/^((public|private|protected|static|final|void|int|double|boolean|String|char|long|float)\b)/.test(L)&&L.indexOf("=")<0))){continue;}
+    out.push("Line "+(i+1)+" may be missing a ; at the end: "+lines[i].trim().slice(0,50));
+    if(out.length>4){break;}
+  }
+  return out;
+}
+function gradeCode(q,code){
+  var c=code.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\/\/.*$/gm,"");
+  var s=c.replace(/\s+/g,"");
+  var rows=q.checks(s,c).map(function(r){return {label:r[0],ok:!!r[1]};});
+  var syn=syntaxProblems(code);
+  return {rows:rows,syntax:syn,ok:rows.every(function(r){return r.ok;})&&syn.length===0};
+}
+Q = Q.concat(CQ);
+
+var state = {topic:"all", list:[], i:0, right:0, done:0, wrong:[], answered:false};
+var $ = function(id){return document.getElementById(id);};
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function norm(s){return String(s).toLowerCase().replace(/[\s"'`;]/g,"").replace(/[–−]/g,"-");}
+function inTopic(x,t){return t==="all"||(t==="code"?x.type==="code":x.t===t);}
+function count(t){return Q.filter(function(x){return inTopic(x,t);}).length;}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function buildChips(){
+  var box=$("chips");box.innerHTML="";
+  Object.keys(TOPICS).forEach(function(k){
+    var b=document.createElement("button");b.className="chip";b.type="button";
+    b.setAttribute("aria-pressed",k===state.topic?"true":"false");
+    b.innerHTML=TOPICS[k].name+"<span>"+count(k)+"</span>";
+    b.onclick=function(){start(k);};
+    box.appendChild(b);
+  });
+}
+function buildSummary(){
+  var s=TOPICS[state.topic].sum, det=$("summary");
+  if(!s){det.style.display="none";return;}
+  det.style.display="";det.open=false;
+  $("sumList").innerHTML=s.map(function(x){return "<li>"+x+"</li>";}).join("");
+}
+function start(topic, onlyList){
+  state.topic=topic;
+  var pool = onlyList || shuffle(Q.filter(function(x){return inTopic(x,topic);}));
+  state.list=pool;state.i=0;state.right=0;state.done=0;state.wrong=[];state.answered=false;
+  buildChips();buildSummary();updatePill();render();
+}
+function updatePill(){$("scorePill").textContent="Score: "+state.right+" / "+state.done;}
+
+function render(){
+  var st=$("stage");
+  if(state.i>=state.list.length){return renderResult();}
+  var q=state.list[state.i];state.answered=false;
+  var pct=Math.round(state.i/state.list.length*100);
+  var h='<div class="meta"><span>Question '+(state.i+1)+' of '+state.list.length+'</span><span>'+TOPICS[q.t].name+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>';
+  q._counted=false;
+  h+='<div class="card"><span class="tag">'+TOPICS[q.t].name+(q.type==="code"?' · Write code':'')+'</span>';
+  if(q.code){h+='<pre>'+esc(q.code)+'</pre>';}
+  h+='<div class="q">'+q.q+'</div>';
+  if(q.type==="mc"){
+    var order=shuffle(q.o.map(function(_,idx){return idx;}));
+    h+='<div class="opts" id="opts">';
+    var letters=["A","B","C","D"];
+    order.forEach(function(idx,pos){
+      h+='<button type="button" class="opt" data-idx="'+idx+'"><span class="k">'+letters[pos]+'</span><span class="t'+(q.mono?' mono':'')+'">'+esc(q.o[idx])+'</span></button>';
+    });
+    h+='</div>';
+  }else if(q.type==="code"){
+    h+='<p class="note">Write your answer as Java code. Different names and styles are fine. This checks the structure and common syntax slips; it is not a compiler.</p><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your Java code" placeholder="// write your code here"></textarea><div class="ans-row" style="margin-top:10px"><button type="button" class="btn" id="chk">Check my code</button></div>';
+  }else{
+    h+='<div class="ans-row"><input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type your answer" placeholder="Type your answer"><button type="button" class="btn" id="chk">Check</button></div>';
+  }
+  h+='<div id="fb"></div><div class="next" id="nx"></div></div>';
+  st.innerHTML=h;
+  if(q.type==="mc"){
+    Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){answerMc(q,parseInt(b.getAttribute("data-idx"),10));};});
+  }else if(q.type==="code"){
+    $("chk").onclick=function(){answerCode(q);};
+    $("code").addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();var t=this,a=t.selectionStart;t.value=t.value.slice(0,a)+"    "+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=a+4;}});
+    $("code").focus();
+  }else{
+    $("chk").onclick=function(){answerText(q);};
+    $("ans").addEventListener("keydown",function(e){if(e.key==="Enter"){answerText(q);}});
+    $("ans").focus();
+  }
+}
+
+function finish(q,ok){
+  state.answered=true;state.done++;if(ok){state.right++;}else{state.wrong.push(q);}
+  updatePill();
+  $("fb").innerHTML='<div class="fb '+(ok?"ok":"no")+'"><b>'+(ok?"Correct!":"Not quite")+'</b>'+q.e+'</div>';
+  var last=state.i>=state.list.length-1;
+  $("nx").innerHTML='<button type="button" class="btn" id="go">'+(last?"See my result":"Next question")+'</button>';
+  $("go").onclick=function(){state.i++;render();window.scrollTo({top:0,behavior:"smooth"});};
+  $("go").focus();
+}
+
+function answerCode(q){
+  var v=$("code").value;if(!v.trim()){$("code").focus();return;}
+  var res=gradeCode(q,v);
+  var h='<div class="fb '+(res.ok?"ok":"no")+'"><b>'+(res.ok?"Correct! Your code passes every check.":"Not there yet. Fix the items marked and press Check again.")+'</b><ul class="checks">';
+  res.rows.forEach(function(r){h+='<li class="'+(r.ok?"y":"n")+'"><span class="m">'+(r.ok?"&#10003;":"&#10007;")+'</span><span>'+esc(r.label)+'</span></li>';});
+  res.syntax.forEach(function(p){h+='<li class="n"><span class="m">&#10007;</span><span>'+esc(p)+'</span></li>';});
+  if(!res.syntax.length){h+='<li class="y"><span class="m">&#10003;</span><span>Brackets, quotes and semicolons look fine</span></li>';}
+  h+='</ul><details><summary>Show a model answer</summary><pre>'+esc(q.model)+'</pre><p class="note">Other correct solutions exist.</p></details></div>';
+  $("fb").innerHTML=h;
+  if(!q._counted){
+    q._counted=true;state.done++;if(res.ok){state.right++;}else{state.wrong.push(q);}updatePill();
+    var last=state.i>=state.list.length-1;
+    $("nx").innerHTML='<button type="button" class="btn ghost" id="go">'+(last?"See my result":"Next question")+'</button>';
+    $("go").onclick=function(){state.i++;render();window.scrollTo({top:0,behavior:"smooth"});};
+  }
+}
+function answerMc(q,idx){
+  if(state.answered){return;}
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){
+    var i=parseInt(b.getAttribute("data-idx"),10);b.disabled=true;
+    if(i===q.a){b.classList.add("right");}else if(i===idx){b.classList.add("wrong");}
+  });
+  finish(q,idx===q.a);
+}
+function answerText(q){
+  if(state.answered){return;}
+  var v=$("ans").value;if(!norm(v)){$("ans").focus();return;}
+  var ok=q.ans.some(function(a){return norm(a)===norm(v);});
+  $("ans").disabled=true;$("chk").disabled=true;
+  finish(q,ok);
+  if(!ok){var f=document.querySelector("#fb .fb");f.innerHTML+='<div style="margin-top:6px">Correct answer: <code><b>'+esc(q.ans[0])+'</b></code></div>';}
+}
+function renderResult(){
+  var n=state.list.length,r=state.right,pct=Math.round(r/n*100);
+  var msg=pct>=85?"Excellent, you are ready for the lab.":pct>=60?"Good. Review the questions you missed and you will be fine.":"Read the topic summary again, then try once more.";
+  var h='<div class="bar"><i style="width:100%"></i></div><div class="card result"><div class="big">'+r+' / '+n+'</div><p>'+pct+'%. '+msg+'</p>';
+  if(state.wrong.length){
+    h+='<p><b>Questions you missed:</b></p><ul class="wrong-list">'+state.wrong.map(function(q){return '<li>'+q.q+'</li>';}).join("")+'</ul>';
+  }
+  h+='<div class="actions">';
+  if(state.wrong.length){h+='<button type="button" class="btn" id="retry">Retry missed ('+state.wrong.length+')</button>';}
+  h+='<button type="button" class="btn ghost" id="again">Start again</button></div></div>';
+  $("stage").innerHTML=h;
+  if($("retry")){$("retry").onclick=function(){start(state.topic,shuffle(state.wrong));};}
+  $("again").onclick=function(){start(state.topic);};
+}
+start("all");
+</script>
+</body>
+</html>
